@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.citics.glxt.contractchange.equityreport.mapper.EquityReportMapper">
+  <select id="selectIds" resultType="long">
+    SELECT ID
+    FROM FZ_AMAC26_DQQSBGCP
+    WHERE N_DATE = #{reportYear,jdbcType=VARCHAR}
+      AND C_CPDM = #{productCode,jdbcType=VARCHAR}
+      AND GLRID = #{managerId,jdbcType=NUMERIC}
+  </select>
+  <select id="selectApiUrl" resultType="string">
+    SELECT URL FROM FZ_AMAC26_QCQSBGDYPZ WHERE ID = 2
+  </select>
+  <select id="selectFunds" resultType="map">
+    SELECT CPDM AS FUND_ID, TO_CHAR(CLR, 'YYYYMMDD') AS INCEPTION_DATE, SUBCPDMS AS SUB_FUND_ID_CSV
+    FROM V_AMAC26_DQQPZX7CP WHERE NF = #{year,jdbcType=VARCHAR}
+  </select>
+  <update id="markLoaded">
+    UPDATE FZ_AMAC26_DQQSBG_RJJELD SET SFLSSJ = 1 WHERE NF = #{year,jdbcType=VARCHAR}
+  </update>
+  <insert id="insertReport">
+    INSERT INTO FZ_AMAC26_DQQSBG_RJJELD (ID,NF,CPDM,RJJE,SFLSSJ,GXSJ)
+    VALUES (SEQ_FZ_AMAC26_DQQSBG_RJJELD.NEXTVAL,#{year},#{fundId},#{amount},0,SYSDATE)
+  </insert>
+</mapper>
