@@ -10,9 +10,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import lombok.extern.slf4j.Slf4j;
 
 
 @RestController
+@Slf4j
 @RequestMapping("/service/equity-report")
 @Api(tags = "股权年报")
 public class EquityReportController {
@@ -27,12 +29,14 @@ public class EquityReportController {
     public ResponseEntity<EquityReportResponse> fetch(@PathVariable("year") String year) {
         try {
             equityReportService.fetchAndSave(year);
+            log.info("股权年报接口处理完成, year={}", year);
             return ResponseEntity.ok(new EquityReportResponse(true, "成功"));
         } catch (Exception exception) {
             String message = exception.getMessage();
             if (message == null || message.trim().isEmpty()) {
                 message = "接口调用或数据保存失败";
             }
+            log.error("股权年报接口处理失败, year={}, message={}", year, message, exception);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new EquityReportResponse(false, "失败: " + message));
         }
