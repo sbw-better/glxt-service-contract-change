@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.citics.glxt.contractchange.confirmation.mapper.ConfirmationInterestMapper">
+  <select id="selectApiUrl" resultType="string">
+    <!-- TSYSPARAM 的 935 号记录保存托管银行利息接口地址。 -->
+    SELECT PARAMVALUE
+    FROM TSYSPARAM
+    WHERE ID = 935
+  </select>
+
+  <select id="selectInvestorConfirmationApiUrl" resultType="string">
+    SELECT PARAMVALUE
+    FROM TSYSPARAM
+    WHERE ID = 936
+  </select>
+
+  <select id="selectDetailFeeApiUrl" resultType="string">
+    <!-- TSYSPARAM 的 937 号记录保存费用明细接口地址。 -->
+    SELECT PARAMVALUE
+    FROM TSYSPARAM
+    WHERE ID = 937
+  </select>
+
+  <delete id="deleteByInstId">
+    <!-- 上游返回有效且有可保存记录后，才会执行旧数据删除。 -->
+    DELETE FROM TPIF_YXCKLXSRJYJLX
+    WHERE INSTID = #{instId,jdbcType=VARCHAR}
+  </delete>
+
+  <insert id="insert" parameterType="com.citics.glxt.contractchange.confirmation.model.ConfirmationInterestDO">
+    INSERT INTO TPIF_YXCKLXSRJYJLX (ID, INSTID, XZJZR, CPDM, QJLXSR, YJLX)
+    VALUES (
+      SEQ_TPIF_YXCKLXSRJYJLX.NEXTVAL,
+      #{instId,jdbcType=VARCHAR},
+      #{benchmarkDate,jdbcType=VARCHAR},
+      #{productCode,jdbcType=VARCHAR},
+      #{interestIncome,jdbcType=VARCHAR},
+      #{accruedInterest,jdbcType=VARCHAR}
+    )
+  </insert>
+
+  <delete id="deleteInvestorAssetsByInstId">
+    DELETE FROM TPIF_TZZZCLB
+    WHERE INSTID = #{instId,jdbcType=VARCHAR}
+  </delete>
+
+  <insert id="insertInvestorAsset" parameterType="com.citics.glxt.contractchange.confirmation.model.InvestorConfirmationDO">
+    INSERT INTO TPIF_TZZZCLB (ID, INSTID, XZJZR, CPDM, TZZMC, JJFEYE, SJDWJZ, XNJZ)
+    VALUES (
+      SEQ_TPIF_TZZZCLB.NEXTVAL,
+      #{instId,jdbcType=VARCHAR},
+      #{confirmBaseDate,jdbcType=VARCHAR},
+      #{fundCode,jdbcType=VARCHAR},
+      #{investorName,jdbcType=VARCHAR},
+      #{remainShares,jdbcType=VARCHAR},
+      #{actualNetValue,jdbcType=VARCHAR},
+      #{virtualNav,jdbcType=VARCHAR}
+    )
+  </insert>
+
+  <delete id="deleteProductFeesByInstId">
+    DELETE FROM TPIF_CPFYLB
+    WHERE INSTID = #{instId,jdbcType=VARCHAR}
+  </delete>
+
+  <insert id="insertProductFee" parameterType="com.citics.glxt.contractchange.confirmation.model.ProductFeeDO">
+    INSERT INTO TPIF_CPFYLB (ID, INSTID, FYLX, XZJZR, CPDM, BNDJTFY, BNDZFFY, SWZFFY)
+    VALUES (
+      SEQ_TPIF_CPFYLB.NEXTVAL,
+      #{instId,jdbcType=VARCHAR},
+      #{feeType,jdbcType=NUMERIC},
+      #{benchmarkDate,jdbcType=VARCHAR},
+      #{productCode,jdbcType=VARCHAR},
+      #{accruedFee,jdbcType=VARCHAR},
+      #{paidFee,jdbcType=VARCHAR},
+      #{unpaidFee,jdbcType=VARCHAR}
+    )
+  </insert>
+</mapper>
