@@ -4,6 +4,7 @@ import com.citics.glxt.contractchange.common.constants.CommonConstants;
 import com.citics.glxt.contractchange.common.exception.ContractChangeBusinessException;
 import com.citics.glxt.contractchange.common.result.ContractChangeResult;
 import com.citics.glxt.contractchange.confirmation.mapper.ConfirmationInterestMapper;
+import com.citics.glxt.contractchange.confirmation.config.ConfirmationApiConfig;
 import com.citics.glxt.contractchange.confirmation.model.ConfirmationInterestDO;
 import com.citics.glxt.contractchange.confirmation.model.ConfirmationInterestRequest;
 import com.citics.glxt.contractchange.confirmation.model.ConfirmationInterestSyncResponse;
@@ -98,9 +99,10 @@ public class ConfirmationInterestService {
 
     /** 查询费用明细；单次上游响应在本地按费用类型展开后替换费用快照。 */
     private void queryProductFeesAndSave(ConfirmationInterestRequest request, List<String> productCodes) {
-        String url = mapper.selectDetailFeeApiUrl();
+        int parameterId = ConfirmationApiConfig.DETAIL_FEES.getParameterId();
+        String url = mapper.selectApiUrl(parameterId);
         if (url == null || url.trim().isEmpty()) {
-            log.error("费用明细接口地址未配置, paramId=937");
+            log.error("费用明细接口地址未配置, paramId={}", parameterId);
             throw new ContractChangeBusinessException(CommonConstants.SERVICE_UNAVAILABLE,
                     "费用明细接口地址未配置");
         }
@@ -226,9 +228,10 @@ public class ConfirmationInterestService {
         long startedAt = System.currentTimeMillis();
         log.info("托管银行利息同步开始, bbh={}, rq={}, productCount={}",
                 request.getBbh().trim(), request.getRq(), productCodes.size());
-        String url = mapper.selectApiUrl();
+        int parameterId = ConfirmationApiConfig.CUSTODY_INTEREST.getParameterId();
+        String url = mapper.selectApiUrl(parameterId);
         if (url == null || url.trim().isEmpty()) {
-            log.error("托管银行利息接口地址未配置, paramId=935");
+            log.error("托管银行利息接口地址未配置, paramId={}", parameterId);
             throw new ContractChangeBusinessException(CommonConstants.SERVICE_UNAVAILABLE,
                     "托管银行利息接口暂不可用，请联系管理员");
         }
@@ -295,7 +298,7 @@ public class ConfirmationInterestService {
 
     /** 调用不分页的投资者资产接口，并保存完整快照。 */
     private void queryInvestorAssetsAndSave(ConfirmationInterestRequest request, List<String> productCodes) {
-        String url = mapper.selectInvestorConfirmationApiUrl();
+        String url = mapper.selectApiUrl(ConfirmationApiConfig.INVESTOR_ASSETS.getParameterId());
         if (url == null || url.trim().isEmpty()) {
             throw new ContractChangeBusinessException(CommonConstants.SERVICE_UNAVAILABLE,
                     "投资者资产列表接口地址未配置");

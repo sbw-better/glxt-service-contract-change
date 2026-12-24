@@ -2,6 +2,7 @@ package com.citics.glxt.contractchange.confirmation.service;
 
 import com.citics.glxt.contractchange.common.exception.ContractChangeBusinessException;
 import com.citics.glxt.contractchange.confirmation.mapper.ConfirmationInterestMapper;
+import com.citics.glxt.contractchange.confirmation.config.ConfirmationApiConfig;
 import com.citics.glxt.contractchange.confirmation.model.ConfirmationInterestDO;
 import com.citics.glxt.contractchange.confirmation.model.ConfirmationInterestRequest;
 import com.citics.glxt.contractchange.confirmation.model.ProductFeeDO;
@@ -44,9 +45,9 @@ public class ConfirmationInterestServiceTest {
         RestTemplate restTemplate = new RestTemplate();
         server = MockRestServiceServer.bindTo(restTemplate).build();
         service = new ConfirmationInterestService(mapper, persistence, restTemplate);
-        when(mapper.selectApiUrl()).thenReturn(URL);
-        when(mapper.selectInvestorConfirmationApiUrl()).thenReturn(INVESTOR_URL);
-        when(mapper.selectDetailFeeApiUrl()).thenReturn(FEE_URL);
+        when(mapper.selectApiUrl(ConfirmationApiConfig.CUSTODY_INTEREST.getParameterId())).thenReturn(URL);
+        when(mapper.selectApiUrl(ConfirmationApiConfig.INVESTOR_ASSETS.getParameterId())).thenReturn(INVESTOR_URL);
+        when(mapper.selectApiUrl(ConfirmationApiConfig.DETAIL_FEES.getParameterId())).thenReturn(FEE_URL);
     }
 
     @Test
@@ -184,7 +185,7 @@ public class ConfirmationInterestServiceTest {
         } catch (ContractChangeBusinessException expected) {
             assertEquals(400, expected.getCode());
         }
-        verify(mapper, never()).selectApiUrl();
+        verify(mapper, never()).selectApiUrl(ConfirmationApiConfig.CUSTODY_INTEREST.getParameterId());
     }
 
     @Test
@@ -197,7 +198,7 @@ public class ConfirmationInterestServiceTest {
         } catch (ContractChangeBusinessException expected) {
             assertEquals(400, expected.getCode());
         }
-        verify(mapper, never()).selectApiUrl();
+        verify(mapper, never()).selectApiUrl(ConfirmationApiConfig.CUSTODY_INTEREST.getParameterId());
     }
 
     @Test
@@ -336,9 +337,7 @@ public class ConfirmationInterestServiceTest {
         } catch (ContractChangeBusinessException expected) {
             assertEquals(400, expected.getCode());
         }
-        verify(mapper, never()).selectApiUrl();
-        verify(mapper, never()).selectInvestorConfirmationApiUrl();
-        verify(mapper, never()).selectDetailFeeApiUrl();
+        verify(mapper, never()).selectApiUrl(org.mockito.ArgumentMatchers.anyInt());
         server.verify();
     }
 
@@ -354,9 +353,7 @@ public class ConfirmationInterestServiceTest {
             assertEquals(400, expected.getCode());
         }
 
-        verify(mapper, never()).selectApiUrl();
-        verify(mapper, never()).selectInvestorConfirmationApiUrl();
-        verify(mapper, never()).selectDetailFeeApiUrl();
+        verify(mapper, never()).selectApiUrl(org.mockito.ArgumentMatchers.anyInt());
         server.verify();
     }
 
@@ -434,6 +431,21 @@ public class ConfirmationInterestServiceTest {
                 "{\"success\":true,\"code\":0,\"data\":[]}", MediaType.APPLICATION_JSON));
         server.expect(requestTo(FEE_URL)).andRespond(withSuccess(
                 "{\"code\":0,\"data\":{\"list\":[]}}", MediaType.APPLICATION_JSON));
+
+        assertEquals(200, service.queryAllAndSave(request).getCode().intValue());
+        verify(persistence, never()).replaceProductFeesForInstId(
+                org.mockito.ArgumentMatchers.anyString(), anyList());
+        server.verify();
+    }
+
+    @Test
+    public void shouldTreatNoDataTextAsEmptyAndPreserveOldFeeRows() {
+        ConfirmationInterestRequest request = request();
+        request.setHzlx(5);
+        server.expect(requestTo(URL)).andRespond(withSuccess(
+                "{\"success\":true,\"code\":0,\"data\":[]}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo(FEE_URL)).andRespond(withSuccess(
+                "{\"code\":0,\"data\":\"No Data.\"}", MediaType.APPLICATION_JSON));
 
         assertEquals(200, service.queryAllAndSave(request).getCode().intValue());
         verify(persistence, never()).replaceProductFeesForInstId(

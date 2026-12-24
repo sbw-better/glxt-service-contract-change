@@ -2,23 +2,9 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.citics.glxt.contractchange.confirmation.mapper.ConfirmationInterestMapper">
   <select id="selectApiUrl" resultType="string">
-    <!-- TSYSPARAM 的 935 号记录保存托管银行利息接口地址。 -->
     SELECT PARAMVALUE
     FROM TSYSPARAM
-    WHERE ID = 935
-  </select>
-
-  <select id="selectInvestorConfirmationApiUrl" resultType="string">
-    SELECT PARAMVALUE
-    FROM TSYSPARAM
-    WHERE ID = 936
-  </select>
-
-  <select id="selectDetailFeeApiUrl" resultType="string">
-    <!-- TSYSPARAM 的 937 号记录保存费用明细接口地址。 -->
-    SELECT PARAMVALUE
-    FROM TSYSPARAM
-    WHERE ID = 937
+    WHERE ID = #{id,jdbcType=NUMERIC}
   </select>
 
   <delete id="deleteByInstId">

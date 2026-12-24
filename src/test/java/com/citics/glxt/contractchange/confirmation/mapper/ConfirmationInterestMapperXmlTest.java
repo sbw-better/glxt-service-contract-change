@@ -4,6 +4,7 @@ import org.apache.ibatis.builder.xml.XMLMapperBuilder;
 import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.type.JdbcType;
 import org.junit.Test;
+import com.citics.glxt.contractchange.confirmation.config.ConfirmationApiConfig;
 
 import java.io.InputStream;
 
@@ -21,12 +22,10 @@ public class ConfirmationInterestMapperXmlTest {
         }
 
         String namespace = ConfirmationInterestMapper.class.getName() + ".";
-        String select = configuration.getMappedStatement(namespace + "selectApiUrl").getBoundSql(null)
-                .getSql().replaceAll("\\s+", " ").toUpperCase();
-        String investorSelect = configuration.getMappedStatement(namespace + "selectInvestorConfirmationApiUrl")
-                .getBoundSql(null).getSql().replaceAll("\\s+", " ").toUpperCase();
-        String feeSelect = configuration.getMappedStatement(namespace + "selectDetailFeeApiUrl")
-                .getBoundSql(null).getSql().replaceAll("\\s+", " ").toUpperCase();
+        org.apache.ibatis.mapping.BoundSql apiUrlBoundSql = configuration
+                .getMappedStatement(namespace + "selectApiUrl")
+                .getBoundSql(java.util.Collections.singletonMap("id", ConfirmationApiConfig.DETAIL_FEES.getParameterId()));
+        String select = apiUrlBoundSql.getSql().replaceAll("\\s+", " ").toUpperCase();
         String delete = configuration.getMappedStatement(namespace + "deleteByInstId")
                 .getBoundSql(java.util.Collections.singletonMap("instId", "V1")).getSql()
                 .replaceAll("\\s+", " ").toUpperCase();
@@ -46,9 +45,11 @@ public class ConfirmationInterestMapperXmlTest {
                 .getBoundSql(new com.citics.glxt.contractchange.confirmation.model.ProductFeeDO())
                 .getSql().replaceAll("\\s+", " ").toUpperCase();
 
-        assertTrue(select.contains("FROM TSYSPARAM WHERE ID = 935"));
-        assertTrue(investorSelect.contains("FROM TSYSPARAM WHERE ID = 936"));
-        assertTrue(feeSelect.contains("FROM TSYSPARAM WHERE ID = 937"));
+        assertTrue(select.contains("FROM TSYSPARAM WHERE ID = ?"));
+        assertEquals(JdbcType.NUMERIC, apiUrlBoundSql.getParameterMappings().get(0).getJdbcType());
+        assertEquals(935, ConfirmationApiConfig.CUSTODY_INTEREST.getParameterId());
+        assertEquals(936, ConfirmationApiConfig.INVESTOR_ASSETS.getParameterId());
+        assertEquals(937, ConfirmationApiConfig.DETAIL_FEES.getParameterId());
         assertTrue(delete.contains("DELETE FROM TPIF_YXCKLXSRJYJLX WHERE INSTID = ?"));
         assertTrue(insert.contains("SEQ_TPIF_YXCKLXSRJYJLX.NEXTVAL"));
         assertTrue(investorDelete.contains("DELETE FROM TPIF_TZZZCLB WHERE INSTID = ?"));
