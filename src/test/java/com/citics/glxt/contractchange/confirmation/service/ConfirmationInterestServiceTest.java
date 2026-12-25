@@ -445,7 +445,8 @@ public class ConfirmationInterestServiceTest {
         server.expect(requestTo(URL)).andRespond(withSuccess(
                 "{\"success\":true,\"code\":0,\"data\":[]}", MediaType.APPLICATION_JSON));
         server.expect(requestTo(FEE_URL)).andRespond(withSuccess(
-                "{\"code\":0,\"data\":\"No Data.\"}", MediaType.APPLICATION_JSON));
+                "{\"code\":0,\"message\":\"操作成功！\",\"data\":\"No Data.\",\"success\":true}",
+                MediaType.APPLICATION_JSON));
 
         assertEquals(200, service.queryAllAndSave(request).getCode().intValue());
         verify(persistence, never()).replaceProductFeesForInstId(

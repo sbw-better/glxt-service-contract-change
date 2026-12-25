@@ -17,6 +17,7 @@ import java.util.List;
 public class DetailFeeApiResponse {
     private Integer code;
     private String message;
+    private Boolean success;
     @JsonDeserialize(using = PageDataDeserializer.class)
     private PageData data;
 
